@@ -36,13 +36,11 @@ def init_cjk_font():
 from agents import run_multi_agent_cycle
 from backtest import load_etf_data, run_etf_rotation_backtest
 
-# 解决 matplotlib 中文显示乱码的常见设置
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Arial Unicode MS", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
-
 st.set_page_config(page_title="A股 ETF 轮动 AI Agent 量化平台", layout="wide")
+cjk_font = init_cjk_font()
 st.title("A股 ETF 轮动策略 × 多 Agent 量化投研平台")
 st.caption("核心原则：确定性 Python 负责回测与风控计算，多 Agent 负责策略诊断、参数建议与投研简报。")
+
 
 # 1. 加载本地数据
 try:
@@ -97,6 +95,7 @@ if st.button("开始运行", type="primary"):
         )
 
         st.subheader("二、 净值曲线与回撤分析")
+        init_cjk_font()
         fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2.2, 1]})
         ax1.plot(res["nav"].index, res["nav"].values, label="ETF 轮动策略", linewidth=1.8)
         ax1.plot(res["bench_nav"].index, res["bench_nav"].values, label=f"基准 ({benchmark_code})", linewidth=1.4, linestyle="--")
@@ -160,6 +159,7 @@ if st.button("开始运行", type="primary"):
 
         r2 = out["round2_result"]
         st.subheader("三、 调参后净值与回撤曲线")
+        init_cjk_font()
         fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2.2, 1]})
         ax1.plot(r2["nav"].index, r2["nav"].values, label="Agent 调参后策略", linewidth=1.8)
         ax1.plot(r2["bench_nav"].index, r2["bench_nav"].values, label=f"基准 ({benchmark_code})", linewidth=1.4, linestyle="--")
