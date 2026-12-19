@@ -2,6 +2,36 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from pathlib import Path
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+
+def init_cjk_font():
+    candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    ]
+    for p in candidates:
+        path = Path(p)
+        if path.exists():
+            font_manager.fontManager.addfont(str(path))
+            prop = font_manager.FontProperties(fname=str(path))
+            name = prop.get_name()
+            plt.rcParams["font.family"] = "sans-serif"
+            plt.rcParams["font.sans-serif"] = [name, "DejaVu Sans"]
+            plt.rcParams["axes.unicode_minus"] = False
+            return name
+
+    # 兜底：从已扫描字体里找 CJK
+    for f in font_manager.fontManager.ttflist:
+        if any(k in (f.name or "").lower() for k in ("noto cjk", "noto sans cjk", "wenquanyi", "droid sans fallback")):
+            plt.rcParams["font.family"] = "sans-serif"
+            plt.rcParams["font.sans-serif"] = [f.name, "DejaVu Sans"]
+            plt.rcParams["axes.unicode_minus"] = False
+            return f.name
+
+    plt.rcParams["axes.unicode_minus"] = False
+    return None
 
 from agents import run_multi_agent_cycle
 from backtest import load_etf_data, run_etf_rotation_backtest
